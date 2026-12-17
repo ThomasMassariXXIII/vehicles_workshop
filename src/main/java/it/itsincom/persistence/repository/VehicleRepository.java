@@ -5,6 +5,8 @@ import it.itsincom.persistence.entity.Vehicle;
 import jakarta.enterprise.context.ApplicationScoped;
 
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 
 @ApplicationScoped
 public class VehicleRepository implements PanacheRepositoryBase<Vehicle, Integer> {
@@ -17,5 +19,11 @@ public class VehicleRepository implements PanacheRepositoryBase<Vehicle, Integer
                 "and s.deliveredAt is null " +
                 "and s.status <> 'ritirato')";
         return find(query).list();
+    }
+
+    public Optional<Vehicle> findByLicensePlate(String licensePlate){
+        String query = "select v from Vehicle v " +
+                       "where v.licensePlate = :licensePlate";
+        return find(query, Map.of("licensePlate", licensePlate)).firstResultOptional();
     }
 }
