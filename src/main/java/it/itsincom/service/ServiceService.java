@@ -4,6 +4,8 @@ import it.itsincom.persistence.entity.Service;
 import it.itsincom.persistence.repository.ServiceRepository;
 import it.itsincom.persistence.repository.VehicleRepository;
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.ws.rs.BadRequestException;
+import jakarta.ws.rs.NotFoundException;
 
 import java.util.Collections;
 import java.util.List;
@@ -20,12 +22,12 @@ public class ServiceService {
 
     public List<Service> findVehicleHistory(String licensePlate) {
         if(licensePlate == null || licensePlate.isBlank()) {
-            return Collections.emptyList();
+            throw new BadRequestException("License plate is required");
         }
 
         String cleanLicensePlate = licensePlate.trim().toUpperCase();
         if(vehicleRepository.findByLicensePlate(cleanLicensePlate).isEmpty()) {
-            return Collections.emptyList();
+            throw new NotFoundException("Vehicle not found with license plate: " + cleanLicensePlate);
         }
 
         return serviceRepository.findByLicensePlate(cleanLicensePlate);

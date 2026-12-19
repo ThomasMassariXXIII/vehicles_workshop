@@ -3,13 +3,12 @@ package it.itsincom.web;
 import it.itsincom.persistence.entity.Service;
 import it.itsincom.service.ServiceService;
 import it.itsincom.web.mapper.ServiceMapper;
+import it.itsincom.web.model.ErrorResponse;
 import it.itsincom.web.model.ServiceDTO;
 import it.itsincom.web.model.ServiceListResponse;
-import jakarta.ws.rs.GET;
-import jakarta.ws.rs.Path;
-import jakarta.ws.rs.PathParam;
-import jakarta.ws.rs.Produces;
+import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
+import jakarta.ws.rs.core.Response;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -27,12 +26,22 @@ public class ServiceResource {
     @GET
     @Path("/{licensePlate}/history")
     @Produces(MediaType.APPLICATION_JSON)
-    public ServiceListResponse findVehicleHistory(@PathParam("licensePlate") String licensePlate) {
-        List<ServiceDTO> serviceDTOS = new ArrayList<>();
-        for(Service service : serviceService.findVehicleHistory(licensePlate)) {
-            serviceDTOS.add(serviceMapper.toDTO(service));
-        }
+    public Response findVehicleHistory(@PathParam("licensePlate") String licensePlate) {
+        try{
+            List<ServiceDTO> serviceDTOS = new ArrayList<>();
+            for(Service service : serviceService.findVehicleHistory(licensePlate)) {
+                serviceDTOS.add(serviceMapper.toDTO(service));
+            }
 
-        return new ServiceListResponse(serviceDTOS);
+            return Response.ok(new ServiceListResponse(serviceDTOS)).build();
+        } catch (BadRequestException e) {
+            return Response.status(Response.Status.BAD_REQUEST)
+                    .entity(new ErrorResponse(400, e.getMessage()))
+                    .build();
+        } catch (NotFoundException e) {
+            return Response.status(Response.Status.NOT_FOUND)
+                    .entity(new ErrorResponse(404, e.getMessage()))
+                    .build();
+        }
     }
 }
