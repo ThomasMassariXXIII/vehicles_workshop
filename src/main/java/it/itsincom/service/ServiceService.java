@@ -66,4 +66,35 @@ public class ServiceService {
         serviceRepository.persist(service);
         return service;
     }
+
+    @Transactional
+    public Service nextStatus(Integer serviceId) {
+        Service service = serviceRepository.findById(serviceId);
+        if(service == null) {
+            throw new NotFoundException("Service not found with ID: " + serviceId);
+        }
+
+        if(service.getStatus().equals("RITIRATO")) {
+            throw new BadRequestException("Service is already delivered: " + serviceId);
+        }
+
+        switch (service.getStatus()) {
+            case "ARRIVATO":
+                service.setStatus("ACCETTATO");
+                break;
+            case "ACCETTATO":
+                service.setStatus("IN LAVORAZIONE");
+                service.setStartedAt(LocalDateTime.now());
+                break;
+            case "IN LAVORAZIONE":
+                service.setStatus("PRONTO");
+                service.setFinishedAt(LocalDateTime.now());
+                break;
+            case "PRONTO":
+                service.setStatus("RITIRATO");
+                service.setDeliveredAt(LocalDateTime.now());
+                break;
+        }
+        return service;
+    }
 }

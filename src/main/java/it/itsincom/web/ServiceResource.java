@@ -82,4 +82,28 @@ public class ServiceResource {
         }
     }
 
+    @POST
+    @Path("/{id}/next-status")
+    @Produces(MediaType.APPLICATION_JSON)
+    public Response nextStatus(@PathParam("id") String serviceId) {
+        try {
+            Service service = serviceService.nextStatus(Integer.parseInt(serviceId));
+            ServiceDTO serviceDTO = serviceMapper.toDTO(service);
+            return Response.ok(new ServiceListResponse(List.of(serviceDTO))).build();
+        } catch (BadRequestException e) {
+            return Response.status(Response.Status.BAD_REQUEST)
+                    .entity(new ErrorResponse(400, e.getMessage()))
+                    .build();
+        } catch (NotFoundException e) {
+            return Response.status(Response.Status.NOT_FOUND)
+                    .entity(new ErrorResponse(404, e.getMessage()))
+                    .build();
+        } catch (Exception e) {
+            return Response.status(Response.Status.INTERNAL_SERVER_ERROR)
+                    .entity(new ErrorResponse(500, "Unexpected internal error"))
+                    .build();
+        }
+    }
+
+
 }
