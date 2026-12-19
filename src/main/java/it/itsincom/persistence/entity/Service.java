@@ -22,13 +22,13 @@ public class Service {
     @Column(name = "arrived_at", nullable = false)
     private LocalDateTime arrivedAt;
 
-    @Column(name = "started_at", nullable = false)
+    @Column(name = "started_at")
     private LocalDateTime startedAt;
 
-    @Column(name = "finished_at", nullable = false)
+    @Column(name = "finished_at")
     private LocalDateTime finishedAt;
 
-    @Column(name = "delivered_at", nullable = false)
+    @Column(name = "delivered_at")
     private LocalDateTime deliveredAt;
 
     @ManyToOne(optional = false)

@@ -14,4 +14,10 @@ public class ServiceRepository implements PanacheRepositoryBase<Service, Integer
         String query = "select s from Service s where s.vehicle.licensePlate = :licensePlate";
         return find(query, Map.of("licensePlate", licensePlate)).list();
     }
+
+    // Check if a vehicle has a service already open
+    public boolean hasOpenService(int vehicleId) {
+        String query = "select count(s) from Service s where s.vehicle.id = :vehicleId and s.status <> :status";
+        return count(query, Map.of("vehicleId", vehicleId, "status", "RITIRATO")) > 0;
+    }
 }

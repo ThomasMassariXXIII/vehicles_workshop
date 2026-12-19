@@ -4,6 +4,7 @@ import it.itsincom.persistence.entity.Service;
 import it.itsincom.service.ServiceService;
 import it.itsincom.web.mapper.ServiceMapper;
 import it.itsincom.web.model.ErrorResponse;
+import it.itsincom.web.model.ReceiveVehicleRequest;
 import it.itsincom.web.model.ServiceDTO;
 import it.itsincom.web.model.ServiceListResponse;
 import jakarta.ws.rs.*;
@@ -44,4 +45,41 @@ public class ServiceResource {
                     .build();
         }
     }
+
+    @POST
+    @Path("/receive-vehicle")
+    @Consumes(MediaType.APPLICATION_JSON)
+    @Produces(MediaType.APPLICATION_JSON)
+    public Response receiveVehicle(ReceiveVehicleRequest request) {
+        try {
+            if (request == null) {
+                throw new BadRequestException("Request body is required");
+            }
+
+            Service service = serviceService.receiveVehicle(
+                    request.getLicensePlate(),
+                    request.getBrand(),
+                    request.getModel(),
+                    request.getOwnerTaxCode()
+            );
+
+            ServiceDTO serviceDTO = serviceMapper.toDTO(service);
+            return Response.status(Response.Status.CREATED)
+                    .entity(new ServiceListResponse(List.of(serviceDTO)))
+                    .build();
+        } catch (BadRequestException e) {
+            return Response.status(Response.Status.BAD_REQUEST)
+                    .entity(new ErrorResponse(400, e.getMessage()))
+                    .build();
+        } catch (NotFoundException e) {
+            return Response.status(Response.Status.NOT_FOUND)
+                    .entity(new ErrorResponse(404, e.getMessage()))
+                    .build();
+        } catch (Exception e) {
+            return Response.status(Response.Status.INTERNAL_SERVER_ERROR)
+                    .entity(new ErrorResponse(500, "Unexpected internal error"))
+                    .build();
+        }
+    }
+
 }
