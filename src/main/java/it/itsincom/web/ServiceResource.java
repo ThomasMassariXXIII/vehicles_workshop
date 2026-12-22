@@ -11,6 +11,7 @@ import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -105,5 +106,23 @@ public class ServiceResource {
         }
     }
 
+    @GET
+    @Path("/present/export")
+    @Produces("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+    public Response exportPresentVehicles() {
+        try {
+            byte[] xlsx = serviceService.exportPresentVehicles();
+            String filename = "vehicles_present_" + LocalDate.now() + ".xlsx";
+
+            return Response.ok(xlsx)
+                    .header("Content-Disposition", "attachment; filename=\"" + filename + "\"")
+                    .build();
+        } catch (Exception e) {
+            return Response.status(Response.Status.INTERNAL_SERVER_ERROR)
+                    .type(MediaType.APPLICATION_JSON)
+                    .entity(new ErrorResponse(500, "Unexpected internal error"))
+                    .build();
+        }
+    }
 
 }

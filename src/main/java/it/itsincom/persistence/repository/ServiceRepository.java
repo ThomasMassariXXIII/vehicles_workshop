@@ -20,4 +20,9 @@ public class ServiceRepository implements PanacheRepositoryBase<Service, Integer
         String query = "select count(s) from Service s where s.vehicle.id = :vehicleId and s.status <> :status";
         return count(query, Map.of("vehicleId", vehicleId, "status", "RITIRATO")) > 0;
     }
+
+    public List<Service> findCurrentlyPresent(){
+        String query = "select s from Service s where s.status <> :status";
+        return find(query, Map.of("status", "RITIRATO")).list();
+    }
 }

@@ -5,6 +5,7 @@ import it.itsincom.persistence.entity.Service;
 import it.itsincom.persistence.entity.Vehicle;
 import it.itsincom.persistence.repository.ServiceRepository;
 import it.itsincom.persistence.repository.VehicleRepository;
+import it.itsincom.service.export.ServiceExcelExporter;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.transaction.Transactional;
 import jakarta.ws.rs.BadRequestException;
@@ -20,11 +21,13 @@ public class ServiceService {
     private final ServiceRepository serviceRepository;
     private final VehicleRepository vehicleRepository;
     private final VehicleService vehicleService;
+    private final ServiceExcelExporter serviceExcelExporter;
 
-    public ServiceService(ServiceRepository serviceRepository, VehicleRepository vehicleRepository, VehicleService vehicleService) {
+    public ServiceService(ServiceRepository serviceRepository, VehicleRepository vehicleRepository, VehicleService vehicleService, ServiceExcelExporter serviceExcelExporter) {
         this.serviceRepository = serviceRepository;
         this.vehicleRepository = vehicleRepository;
         this.vehicleService = vehicleService;
+        this.serviceExcelExporter = serviceExcelExporter;
     }
 
     public List<Service> findVehicleHistory(String licensePlate) {
@@ -96,5 +99,11 @@ public class ServiceService {
                 break;
         }
         return service;
+    }
+
+    @Transactional
+    public byte[] exportPresentVehicles() {
+        List<Service> services = serviceRepository.findCurrentlyPresent();
+        return serviceExcelExporter.exportPresentVehicles(services);
     }
 }
