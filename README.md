@@ -1,81 +1,86 @@
-# vehicles_workshop
+# Vehicles Workshop
 
-This project uses Quarkus, the Supersonic Subatomic Java Framework.
+REST API built with Quarkus and PostgreSQL 16 to manage vehicles in a workshop: track present vehicles, workflow status, service history, and Excel exports.
 
-If you want to learn more about Quarkus, please visit its website: <https://quarkus.io/>.
+## Tech Stack
 
-## Running the application in dev mode
+* Java 21
+* Quarkus (`fast-jar` packaging)
+* Hibernate ORM with Panache
+* PostgreSQL 16 (`postgres:16-alpine`)
+* Docker & Docker Compose
+## Quick Start with Docker
 
-You can run your application in dev mode that enables live coding using:
+You only need [Docker Desktop](https://www.docker.com/products/docker-desktop/) installed and **running**. Local Java and PostgreSQL installations are not required.
 
-```shell script
-./mvnw quarkus:dev
+**1. Clone the repository**
+
+```bash
+git clone https://github.com/ThomasMassariXXIII/vehicles_workshop.git
+cd vehicles_workshop
 ```
 
-> **_NOTE:_**  Quarkus now ships with a Dev UI, which is available in dev mode only at <http://localhost:8080/q/dev/>.
+**2. Create the `.env` file**
 
-## Packaging and running the application
+Create a `.env` file in the project root next to `docker-compose.yaml` (make sure `.env` stays in `.gitignore`):
 
-The application can be packaged using:
-
-```shell script
-./mvnw package
+```env
+DB_USER=workshop
+DB_PASSWORD=change_this_password
+DB_URL=jdbc:postgresql://db:5432/workshop
 ```
 
-It produces the `quarkus-run.jar` file in the `target/quarkus-app/` directory.
-Be aware that it’s not an _über-jar_ as the dependencies are copied into the `target/quarkus-app/lib/` directory.
+* `DB_NAME` and `DB_USER` default to `workshop` if omitted.
+* `DB_PASSWORD` is **required** (Docker Compose will refuse to start if it is missing).
 
-The application is now runnable using `java -jar target/quarkus-app/quarkus-run.jar`.
+**3. Build and start the stack**
 
-If you want to build an _über-jar_, execute the following command:
-
-```shell script
-./mvnw package -Dquarkus.package.jar.type=uber-jar
+```bash
+docker compose up -d --build
 ```
 
-The application, packaged as an _über-jar_, is now runnable using `java -jar target/*-runner.jar`.
+Check that both containers are running and inspect the app logs:
 
-## Creating a native executable
-
-You can create a native executable using:
-
-```shell script
-./mvnw package -Dnative
+```bash
+docker compose ps
+docker compose logs -f app
 ```
 
-Or, if you don't have GraalVM installed, you can run the native executable build in a container using:
+The application is ready when the logs show `Listening on: http://0.0.0.0:8080`.
 
-```shell script
-./mvnw package -Dnative -Dquarkus.native.container-build=true
+**4. Seed sample data**
+
+Once the stack is up and the tables (`owner`, `vehicle`, `service`) exist, load `sample-data.sql` from the project root:
+
+```bash
+docker compose exec -T db psql -U workshop -d workshop < sample-data.sql
 ```
 
-You can then execute your native executable with: `./target/vehicles_workshop-1.0-SNAPSHOT-runner`
+**5. Stop the stack**
 
-If you want to learn more about building native executables, please consult <https://quarkus.io/guides/maven-tooling>.
+```bash
+docker compose down
+```
 
-## Related Guides
+Data persists in the `pgdata` volume. To wipe the database and reinitialize it from scratch (for example, after changing `DB_NAME` or `DB_USER`):
 
-- REST ([guide](https://quarkus.io/guides/rest)): Build RESTful web services and APIs using Jakarta REST (formerly
-  JAX-RS)
-- REST Jackson ([guide](https://quarkus.io/guides/rest#json-serialisation)): Jackson serialization support for Quarkus
-  REST. This extension is not compatible with the quarkus-resteasy extension, or any of the extensions that depend on it
-- Hibernate ORM with Panache ([guide](https://quarkus.io/guides/hibernate-orm-panache)): Simplified JPA/Hibernate data
-  access layer with active record and repository patterns
-- Agroal - DB connection pool ([guide](https://quarkus.io/guides/datasource)): JDBC Datasources and connection pooling
-- JDBC Driver - PostgreSQL ([guide](https://quarkus.io/guides/datasource)): Connect to the PostgreSQL database via JDBC
+```bash
+docker compose down -v
+```
 
-## Provided Code
+## Endpoints
 
-### Hibernate ORM
+| Method | Path | Description |
+| --- | --- | --- |
+| `GET` | `/services/{licensePlate}/history` | Retrieve the service history for a vehicle by license plate |
+| `POST` | `/services/receive-vehicle` | Register an incoming vehicle service (`ReceiveVehicleRequest`) |
+| `POST` | `/services/{id}/next-status` | Advance a service to the next status |
+| `GET` | `/services/present/export` | Download an Excel (`.xlsx`) file of currently present vehicles |
+| `GET` | `/vehicles/in-workshop` | List vehicles currently in the workshop |
+| `GET` | `/vehicles/in-workshop/on-date?date=YYYY-MM-DD` | List vehicles in the workshop on a specific date |
 
-Create your first JPA entity
+## Repository Notes
 
-[Related guide section...](https://quarkus.io/guides/hibernate-orm)
-
-[Related Hibernate with Panache section...](https://quarkus.io/guides/hibernate-orm-panache)
-
-### REST
-
-Easily start your REST Web Services
-
-[Related guide section...](https://quarkus.io/guides/getting-started-reactive#reactive-jax-rs-resources)
+* Never commit `.env` or temporary export files such as `veicoli_presenti.xlsx`.
+* Commit `.env.example` with placeholder values so others know which environment variables to configure.
+* Keep `pom.xml` and `src/main` included in `.dockerignore` so the Docker build context contains the Maven project.
